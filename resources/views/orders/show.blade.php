@@ -8,7 +8,7 @@
             <p class="page-subtitle">{{ $order->created_at->format('l, F d, Y \a\t g:i A') }}</p>
         </div>
         <div class="flex gap-2">
-            <a href="{{ route('orders.pdf', $order->id) }}"
+            <a href="{{ route('orders.pdf', ['order' => $order->id]) }}"
                class="btn btn-primary">
                 <i class="fas fa-download text-xs"></i>
                 Download PDF

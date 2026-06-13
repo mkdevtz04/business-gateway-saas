@@ -3,8 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use App\Services\TenantManager;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
 
 class UserController extends Controller
@@ -32,11 +34,12 @@ class UserController extends Controller
      */
     public function store(Request $request)
     {
+        $tenantId = app(TenantManager::class)->id();
         $request->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'string', 'email', 'max:255', 'unique:users'],
+            'name'     => ['required', 'string', 'max:255'],
+            'email'    => ['required', 'string', 'email', 'max:255', Rule::unique('users')->where('tenant_id', $tenantId)],
             'password' => ['required', 'confirmed', Password::defaults()],
-            'role' => ['required', 'in:admin,clerk,owner'],
+            'role'     => ['required', 'in:admin,clerk,owner'],
         ]);
 
         User::create([
@@ -71,10 +74,11 @@ class UserController extends Controller
      */
     public function update(Request $request, User $user)
     {
+        $tenantId = app(TenantManager::class)->id();
         $request->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email,' . $user->id],
-            'role' => ['required', 'in:admin,clerk,owner'],
+            'name'     => ['required', 'string', 'max:255'],
+            'email'    => ['required', 'string', 'email', 'max:255', Rule::unique('users', 'email')->ignore($user->id)->where('tenant_id', $tenantId)],
+            'role'     => ['required', 'in:admin,clerk,owner'],
             'password' => $request->password ? ['confirmed', Password::defaults()] : [],
         ]);
 

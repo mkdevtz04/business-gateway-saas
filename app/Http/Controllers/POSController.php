@@ -13,7 +13,7 @@ class POSController extends Controller
 {
     public function index()
     {
-        $products = Product::with('category')->get();
+        $products = Product::with('category')->where('is_active', true)->get();
         $customers = Customer::orderBy('name')->get(); // <-- Fetch customers
         
         // Pass both to the view
@@ -101,7 +101,7 @@ class POSController extends Controller
             return response()->json([
                 'success'      => true,
                 'message'      => 'Order completed successfully',
-                'redirect_url' => route('orders.show', $order),
+                'redirect_url' => route('orders.show', ['order' => $order]),
             ]);
 
         } catch (ValidationException $e) {

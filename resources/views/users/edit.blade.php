@@ -4,7 +4,7 @@
 <div class="max-w-4xl mx-auto bg-white p-6 rounded-lg shadow">
     <h2 class="text-xl font-bold text-gray-800 mb-4">Edit User</h2>
     
-    <form method="POST" action="{{ route('users.update', $user) }}">
+    <form method="POST" action="{{ route('users.update', ['user' => $user]) }}">
         @csrf
         @method('PUT')
         

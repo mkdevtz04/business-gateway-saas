@@ -2,15 +2,15 @@
 
 namespace App\Models;
 
+use App\Traits\BelongsToTenant;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 class Customer extends Model
 {
-    use HasFactory;
+    use HasFactory, BelongsToTenant;
 
-    
-    protected $fillable = ['name', 'contact'];
+    protected $fillable = ['name', 'contact', 'tenant_id'];
 
     public function orders()
     {

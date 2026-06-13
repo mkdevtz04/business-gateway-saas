@@ -35,11 +35,12 @@
             <thead>
                 <tr>
                     <th>Product</th>
+                    <th>SKU</th>
                     <th>Category</th>
-                    <th>Price</th>
+                    <th>Selling Price</th>
+                    <th>Cost</th>
+                    <th>Margin</th>
                     <th>Stock</th>
-                    <th>Size</th>
-                    <th>Tax</th>
                     <th>Status</th>
                     <th class="text-center">Actions</th>
                 </tr>
@@ -48,10 +49,14 @@
                 @forelse($products as $product)
                 @php
                     $stockStatus = $product->quantity_available <= 0 ? 'out'
-                                 : ($product->quantity_available < 10 ? 'low' : 'instock');
+                                 : ($product->quantity_available < $product->low_stock_threshold ? 'low' : 'instock');
+                    $margin = ($product->cost_price && $product->price > 0)
+                        ? round((($product->price - $product->cost_price) / $product->price) * 100, 1)
+                        : null;
                 @endphp
-                <tr data-search="{{ strtolower($product->name . ' ' . $product->category?->name . ' ' . $product->size) }}"
-                    data-stock="{{ $stockStatus }}">
+                <tr data-search="{{ strtolower($product->name . ' ' . $product->category?->name . ' ' . $product->size . ' ' . $product->sku) }}"
+                    data-stock="{{ $stockStatus }}"
+                    class="{{ $product->is_active ? '' : 'opacity-60' }}">
                     {{-- Product --}}
                     <td>
                         <div class="flex items-center gap-3">
@@ -65,9 +70,16 @@
                                     <i class="fas fa-box text-gray-300 text-sm"></i>
                                 </div>
                             @endif
-                            <span class="font-semibold text-gray-900">{{ $product->name }}</span>
+                            <div>
+                                <span class="font-semibold text-gray-900">{{ $product->name }}</span>
+                                @if(!$product->is_active)
+                                    <span class="ml-2 text-xs font-medium text-gray-400 bg-gray-100 px-1.5 py-0.5 rounded">Inactive</span>
+                                @endif
+                            </div>
                         </div>
                     </td>
+                    {{-- SKU --}}
+                    <td class="text-gray-500 font-mono text-xs">{{ $product->sku ?: '—' }}</td>
                     {{-- Category --}}
                     <td>
                         @if($product->category)
@@ -76,14 +88,24 @@
                             <span class="text-gray-300">—</span>
                         @endif
                     </td>
-                    {{-- Price --}}
+                    {{-- Selling Price --}}
                     <td class="font-semibold text-gray-900">${{ number_format($product->price, 2) }}</td>
+                    {{-- Cost Price --}}
+                    <td class="text-gray-500">
+                        {{ $product->cost_price ? '$' . number_format($product->cost_price, 2) : '—' }}
+                    </td>
+                    {{-- Margin --}}
+                    <td>
+                        @if($margin !== null)
+                            <span class="text-sm font-semibold {{ $margin >= 30 ? 'text-emerald-600' : ($margin >= 10 ? 'text-amber-600' : 'text-red-500') }}">
+                                {{ $margin }}%
+                            </span>
+                        @else
+                            <span class="text-gray-300">—</span>
+                        @endif
+                    </td>
                     {{-- Stock qty --}}
                     <td class="font-medium text-gray-700">{{ $product->quantity_available }}</td>
-                    {{-- Size --}}
-                    <td class="text-gray-500">{{ $product->size ?: '—' }}</td>
-                    {{-- Tax --}}
-                    <td class="text-gray-500">{{ $product->tax_rate }}%</td>
                     {{-- Status badge --}}
                     <td>
                         @if($stockStatus === 'out')
@@ -103,12 +125,12 @@
                         <div x-show="open" x-cloak x-transition:enter="transition ease-out duration-100"
                              x-transition:enter-start="opacity-0 scale-95" x-transition:enter-end="opacity-100 scale-100"
                              class="absolute right-4 top-10 z-10 bg-white rounded-xl shadow-lg border border-gray-100 py-1 min-w-[130px] text-left">
-                            <a href="{{ route('products.edit', $product) }}"
+                            <a href="{{ route('products.edit', ['product' => $product]) }}"
                                class="flex items-center gap-2 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 transition-colors">
                                 <i class="fas fa-pencil-alt text-xs text-gray-400 w-4"></i>
                                 Edit
                             </a>
-                            <form action="{{ route('products.destroy', $product) }}" method="POST"
+                            <form action="{{ route('products.destroy', ['product' => $product]) }}" method="POST"
                                   data-confirm="Delete '{{ $product->name }}'? This cannot be undone.">
                                 @csrf @method('DELETE')
                                 <button type="submit"
@@ -122,7 +144,7 @@
                 </tr>
                 @empty
                 <tr>
-                    <td colspan="8" class="text-center py-14 text-gray-400">
+                    <td colspan="9" class="text-center py-14 text-gray-400">
                         <i class="fas fa-box text-3xl mb-3 block text-gray-200"></i>
                         No products yet.
                         <a href="{{ route('products.create') }}" class="text-blue-600 hover:underline">Add your first product</a>

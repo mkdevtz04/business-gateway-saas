@@ -9,7 +9,7 @@
         <h1 class="page-title">{{ $customer->name }}</h1>
         <p class="page-subtitle">Customer profile &amp; order history</p>
     </div>
-    <a href="{{ route('customers.edit', $customer) }}" class="btn btn-secondary">
+    <a href="{{ route('customers.edit', ['customer' => $customer]) }}" class="btn btn-secondary">
         <i class="fas fa-pencil-alt text-xs"></i> Edit
     </a>
 </div>
@@ -89,7 +89,7 @@
                     <td class="text-right font-semibold text-gray-900">${{ number_format($order->total_amount, 2) }}</td>
                     <td class="text-gray-400 text-xs">{{ $order->created_at->format('M d, Y  H:i') }}</td>
                     <td class="text-center">
-                        <a href="{{ route('admin.orders.show', $order) }}"
+                        <a href="{{ route('orders.show', ['order' => $order]) }}"
                            class="text-blue-600 hover:text-blue-800 text-xs font-medium">
                             <i class="fas fa-eye"></i>
                         </a>

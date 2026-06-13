@@ -2,13 +2,14 @@
 
 namespace App\Models;
 
+use App\Traits\BelongsToTenant;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 class Sale extends Model
 {
-    use HasFactory;
-    protected $fillable = ['order_id', 'product_id', 'quantity', 'discount', 'total_amount', 'sale_date', 'user_id'];
+    use HasFactory, BelongsToTenant;
+    protected $fillable = ['tenant_id', 'order_id', 'product_id', 'quantity', 'discount', 'total_amount', 'sale_date', 'user_id'];
 
     public function order()
     {

@@ -14,7 +14,7 @@
     </div>
 
     <div class="bg-white rounded-xl border border-gray-200 p-6">
-        <form method="POST" action="{{ route('products.update', $product) }}" enctype="multipart/form-data" class="space-y-5">
+        <form method="POST" action="{{ route('products.update', ['product' => $product]) }}" enctype="multipart/form-data" class="space-y-5">
             @csrf
             @method('PUT')
 
@@ -28,6 +28,16 @@
                 </div>
 
                 <div class="form-group mb-0">
+                    <label for="sku" class="form-label">SKU / Barcode <span class="text-gray-400 font-normal">(optional)</span></label>
+                    <input id="sku" name="sku" type="text"
+                           class="form-input @error('sku') border-red-400 @enderror"
+                           value="{{ old('sku', $product->sku) }}" placeholder="e.g. WM-001">
+                    @error('sku')<p class="form-error">{{ $message }}</p>@enderror
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                <div class="form-group mb-0">
                     <label for="category_id" class="form-label">Category</label>
                     <select id="category_id" name="category_id" class="form-input">
                         <option value="">— None —</option>
@@ -37,6 +47,13 @@
                             </option>
                         @endforeach
                     </select>
+                </div>
+
+                <div class="form-group mb-0">
+                    <label for="size" class="form-label">Size <span class="text-gray-400 font-normal">(optional)</span></label>
+                    <input id="size" name="size" type="text"
+                           class="form-input"
+                           value="{{ old('size', $product->size) }}">
                 </div>
             </div>
 
@@ -50,16 +67,17 @@
                 </div>
 
                 <div class="form-group mb-0">
-                    <label for="size" class="form-label">Size <span class="text-gray-400 font-normal">(optional)</span></label>
-                    <input id="size" name="size" type="text"
+                    <label for="low_stock_threshold" class="form-label">Low Stock Alert At</label>
+                    <input id="low_stock_threshold" name="low_stock_threshold" type="number" min="1"
                            class="form-input"
-                           value="{{ old('size', $product->size) }}">
+                           value="{{ old('low_stock_threshold', $product->low_stock_threshold) }}">
+                    <p class="text-xs text-gray-400 mt-1">Alert is triggered when stock drops below this number.</p>
                 </div>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
                 <div class="form-group mb-0">
-                    <label for="price" class="form-label">Price ($) <span class="text-red-500">*</span></label>
+                    <label for="price" class="form-label">Selling Price ($) <span class="text-red-500">*</span></label>
                     <div class="relative">
                         <span class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm font-medium">$</span>
                         <input id="price" name="price" type="number" step="0.01" min="0"
@@ -70,6 +88,19 @@
                 </div>
 
                 <div class="form-group mb-0">
+                    <label for="cost_price" class="form-label">Cost Price ($) <span class="text-gray-400 font-normal">(optional)</span></label>
+                    <div class="relative">
+                        <span class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm font-medium">$</span>
+                        <input id="cost_price" name="cost_price" type="number" step="0.01" min="0"
+                               class="form-input pl-7"
+                               value="{{ old('cost_price', $product->cost_price) }}" placeholder="0.00">
+                    </div>
+                    <p class="text-xs text-gray-400 mt-1">Used to calculate profit margin in reports.</p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                <div class="form-group mb-0">
                     <label for="tax_rate" class="form-label">Tax Rate (%)</label>
                     <div class="relative">
                         <input id="tax_rate" name="tax_rate" type="number" step="0.01" min="0" max="100"
@@ -77,6 +108,17 @@
                                value="{{ old('tax_rate', $product->tax_rate) }}">
                         <span class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm">%</span>
                     </div>
+                </div>
+
+                <div class="form-group mb-0 flex flex-col justify-center">
+                    <label class="form-label mb-2">Status</label>
+                    <label class="flex items-center gap-3 cursor-pointer">
+                        <input type="hidden" name="is_active" value="0">
+                        <input type="checkbox" name="is_active" value="1"
+                               class="w-4 h-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                               {{ old('is_active', $product->is_active) ? 'checked' : '' }}>
+                        <span class="text-sm text-gray-700">Active (visible in POS)</span>
+                    </label>
                 </div>
             </div>
 

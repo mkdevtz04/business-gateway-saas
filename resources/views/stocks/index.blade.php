@@ -124,7 +124,7 @@
                         @endif
                     </td>
                     <td class="text-center">
-                        <a href="{{ route('products.edit', $product) }}"
+                        <a href="{{ route('products.edit', ['product' => $product]) }}"
                            class="w-8 h-8 rounded-lg hover:bg-gray-100 flex items-center justify-center mx-auto transition-colors text-gray-400 hover:text-blue-600">
                             <i class="fas fa-pencil-alt text-xs"></i>
                         </a>

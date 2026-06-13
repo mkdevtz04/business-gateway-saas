@@ -66,12 +66,12 @@
                     </td>
                     <td class="text-center">
                         <div class="flex items-center justify-center gap-1">
-                            <a href="{{ route('users.edit', $user) }}"
+                            <a href="{{ route('users.edit', ['user' => $user]) }}"
                                class="btn btn-secondary btn-sm btn-icon" title="Edit">
                                 <i class="fas fa-pencil-alt text-xs"></i>
                             </a>
                             @if($user->id !== auth()->id())
-                            <form action="{{ route('users.destroy', $user) }}" method="POST"
+                            <form action="{{ route('users.destroy', ['user' => $user]) }}" method="POST"
                                   data-confirm="Delete user '{{ $user->name }}'? This cannot be undone.">
                                 @csrf @method('DELETE')
                                 <button type="submit" class="btn btn-danger btn-sm btn-icon" title="Delete">

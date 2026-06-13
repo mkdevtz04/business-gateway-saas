@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Order;
 use App\Models\OrderItem;
+use App\Services\TenantManager;
 use Illuminate\Http\Request;
 use Carbon\Carbon;
 
@@ -11,6 +12,7 @@ class ReportsController extends Controller
 {
     public function index(Request $request)
     {
+        $tenantId = app(TenantManager::class)->id();
         $from = $request->from ? Carbon::parse($request->from)->startOfDay() : now()->startOfMonth();
         $to   = $request->to   ? Carbon::parse($request->to)->endOfDay()     : now()->endOfDay();
 
@@ -41,6 +43,7 @@ class ReportsController extends Controller
         // Top products
         $topProducts = OrderItem::join('orders', 'order_items.order_id', '=', 'orders.id')
             ->join('products', 'order_items.product_id', '=', 'products.id')
+            ->where('orders.tenant_id', $tenantId)
             ->whereBetween('orders.created_at', [$from, $to])
             ->selectRaw('products.name, SUM(order_items.quantity) as qty, SUM(order_items.subtotal) as revenue')
             ->groupBy('products.id', 'products.name')
@@ -106,12 +109,14 @@ class ReportsController extends Controller
 
     public function exportProducts(Request $request)
     {
+        $tenantId = app(TenantManager::class)->id();
         $from = $request->from ? Carbon::parse($request->from)->startOfDay() : now()->startOfMonth();
         $to   = $request->to   ? Carbon::parse($request->to)->endOfDay()     : now()->endOfDay();
 
         $products = OrderItem::join('orders', 'order_items.order_id', '=', 'orders.id')
             ->join('products', 'order_items.product_id', '=', 'products.id')
             ->leftJoin('categories', 'products.category_id', '=', 'categories.id')
+            ->where('orders.tenant_id', $tenantId)
             ->whereBetween('orders.created_at', [$from, $to])
             ->selectRaw('products.name, categories.name as category, SUM(order_items.quantity) as qty, SUM(order_items.subtotal) as revenue')
             ->groupBy('products.id', 'products.name', 'categories.name')

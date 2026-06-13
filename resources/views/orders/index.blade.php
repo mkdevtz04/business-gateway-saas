@@ -152,12 +152,12 @@
 
                     <td class="text-center">
                         <div class="flex items-center justify-center gap-1">
-                            <a href="{{ route('orders.show', $order) }}"
+                            <a href="{{ route('orders.show', ['order' => $order]) }}"
                                class="w-8 h-8 rounded-lg hover:bg-blue-50 flex items-center justify-center transition-colors text-blue-600"
                                title="View">
                                 <i class="fas fa-eye text-xs"></i>
                             </a>
-                            <a href="{{ route('orders.pdf', $order) }}"
+                            <a href="{{ route('orders.pdf', ['order' => $order]) }}"
                                class="w-8 h-8 rounded-lg hover:bg-gray-100 flex items-center justify-center transition-colors text-gray-500"
                                title="Download PDF">
                                 <i class="fas fa-file-pdf text-xs"></i>

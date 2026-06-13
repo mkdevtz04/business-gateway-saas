@@ -4,7 +4,7 @@
 <div class="max-w-md mx-auto bg-white p-6 rounded-lg shadow">
     <h2 class="text-xl font-bold text-gray-800 mb-4">Edit Category</h2>
     
-    <form method="POST" action="{{ route('categories.update', $category) }}">
+    <form method="POST" action="{{ route('categories.update', ['category' => $category]) }}">
         @csrf
         @method('PUT')
         

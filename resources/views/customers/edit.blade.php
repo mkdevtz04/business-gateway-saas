@@ -12,7 +12,7 @@
 
 <div class="max-w-lg">
     <div class="bg-white rounded-2xl border border-gray-200 shadow-sm p-6">
-        <form action="{{ route('customers.update', $customer) }}" method="POST" class="space-y-4">
+        <form action="{{ route('customers.update', ['customer' => $customer]) }}" method="POST" class="space-y-4">
             @csrf @method('PATCH')
             <div class="form-group">
                 <label class="form-label">Name <span class="text-red-500">*</span></label>

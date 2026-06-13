@@ -2,13 +2,13 @@
 
 namespace App\Models;
 
+use App\Traits\BelongsToTenant;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 class Order extends Model
 {
-    use HasFactory;
-
+    use HasFactory, BelongsToTenant;
 
     protected $fillable = [
         'user_id',
@@ -16,7 +16,8 @@ class Order extends Model
         'payment_method',
         'total_amount',
         'discount_amount',
-        'status'
+        'status',
+        'tenant_id',
     ];
 
     protected $casts = [

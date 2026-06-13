@@ -30,17 +30,21 @@ class ProductController extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            'name' => 'required|string|max:255',
-            'category_id' => 'nullable|exists:categories,id',
+            'name'                => 'required|string|max:255',
+            'sku'                 => 'nullable|string|max:100',
+            'category_id'        => 'nullable|exists:categories,id',
             'quantity_available' => 'required|integer|min:0',
-            'size' => 'nullable|string|max:50',
-            'price' => 'required|numeric|min:0',
-            'tax_rate' => 'nullable|numeric|min:0|max:100',
-            'image' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048'
+            'low_stock_threshold' => 'nullable|integer|min:1',
+            'size'               => 'nullable|string|max:50',
+            'price'              => 'required|numeric|min:0',
+            'cost_price'         => 'nullable|numeric|min:0',
+            'tax_rate'           => 'nullable|numeric|min:0|max:100',
+            'image'              => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
         ]);
 
-        $data = $request->all();
-        
+        $data = $request->except('image');
+        $data['is_active'] = $request->boolean('is_active');
+
         if ($request->hasFile('image')) {
             $path = $request->file('image')->store('products', 'public');
             $data['image_path'] = $path;
@@ -61,19 +65,22 @@ class ProductController extends Controller
     public function update(Request $request, Product $product)
     {
         $request->validate([
-            'name' => 'required|string|max:255',
-            'category_id' => 'nullable|exists:categories,id',
+            'name'                => 'required|string|max:255',
+            'sku'                 => 'nullable|string|max:100',
+            'category_id'        => 'nullable|exists:categories,id',
             'quantity_available' => 'required|integer|min:0',
-            'size' => 'nullable|string|max:50',
-            'price' => 'required|numeric|min:0',
-            'tax_rate' => 'nullable|numeric|min:0|max:100',
-            'image' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048'
+            'low_stock_threshold' => 'nullable|integer|min:1',
+            'size'               => 'nullable|string|max:50',
+            'price'              => 'required|numeric|min:0',
+            'cost_price'         => 'nullable|numeric|min:0',
+            'tax_rate'           => 'nullable|numeric|min:0|max:100',
+            'image'              => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
         ]);
 
-        $data = $request->all();
+        $data = $request->except('image');
+        $data['is_active'] = $request->boolean('is_active');
 
         if ($request->hasFile('image')) {
-            // Delete old image if exists
             if ($product->image_path) {
                 Storage::disk('public')->delete($product->image_path);
             }

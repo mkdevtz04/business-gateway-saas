@@ -74,7 +74,7 @@
                             <div class="w-9 h-9 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center font-bold text-sm flex-shrink-0">
                                 {{ strtoupper(substr($customer->name, 0, 2)) }}
                             </div>
-                            <a href="{{ route('customers.show', $customer) }}"
+                            <a href="{{ route('customers.show', ['customer' => $customer]) }}"
                                class="font-semibold text-gray-900 hover:text-blue-600 transition-colors">
                                 {{ $customer->name }}
                             </a>
@@ -96,15 +96,15 @@
                         <div x-show="open" x-cloak x-transition:enter="transition ease-out duration-100"
                              x-transition:enter-start="opacity-0 scale-95" x-transition:enter-end="opacity-100 scale-100"
                              class="absolute right-4 z-10 bg-white rounded-xl shadow-lg border border-gray-100 py-1 min-w-[130px] text-left">
-                            <a href="{{ route('customers.show', $customer) }}"
+                            <a href="{{ route('customers.show', ['customer' => $customer]) }}"
                                class="flex items-center gap-2 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50">
                                 <i class="fas fa-eye text-xs text-gray-400 w-4"></i> View
                             </a>
-                            <a href="{{ route('customers.edit', $customer) }}"
+                            <a href="{{ route('customers.edit', ['customer' => $customer]) }}"
                                class="flex items-center gap-2 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50">
                                 <i class="fas fa-pencil-alt text-xs text-gray-400 w-4"></i> Edit
                             </a>
-                            <form action="{{ route('customers.destroy', $customer) }}" method="POST"
+                            <form action="{{ route('customers.destroy', ['customer' => $customer]) }}" method="POST"
                                   data-confirm="Remove {{ $customer->name }}? Their orders will be kept.">
                                 @csrf @method('DELETE')
                                 <button type="submit"

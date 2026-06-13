@@ -5,6 +5,7 @@ use App\Models\Order;
 use App\Models\Product;
 use App\Models\Category;
 use App\Models\User;
+use App\Services\TenantManager;
 use Illuminate\Support\Facades\DB;
 use Carbon\Carbon;
 
@@ -22,8 +23,8 @@ class DashboardController extends Controller
     
     private function adminDashboard()
     {
-        // Admin sees all data across all users/clerks
-        
+        $tenantId = app(TenantManager::class)->id();
+
         // Overall Statistics
         $totalSales = Order::sum('total_amount');
         $totalOrders = Order::count();
@@ -62,6 +63,7 @@ class DashboardController extends Controller
             ->join('orders', 'order_items.order_id', '=', 'orders.id')
             ->join('products', 'order_items.product_id', '=', 'products.id')
             ->leftJoin('categories', 'products.category_id', '=', 'categories.id')
+            ->where('orders.tenant_id', $tenantId)
             ->select(
                 DB::raw('COALESCE(categories.name, "Uncategorized") as category_name'),
                 DB::raw('SUM(order_items.quantity * order_items.price) as total_sales'),
@@ -70,10 +72,11 @@ class DashboardController extends Controller
             ->groupBy('categories.id', 'categories.name')
             ->orderByDesc('total_sales')
             ->get();
-        
+
         // Top performing clerks
         $topClerks = DB::table('orders')
             ->join('users', 'orders.user_id', '=', 'users.id')
+            ->where('orders.tenant_id', $tenantId)
             ->select(
                 'users.name',
                 DB::raw('SUM(orders.total_amount) as total_sales'),
@@ -83,10 +86,12 @@ class DashboardController extends Controller
             ->orderByDesc('total_sales')
             ->limit(10)
             ->get();
-        
+
         // Top selling products
         $topProducts = DB::table('order_items')
+            ->join('orders', 'order_items.order_id', '=', 'orders.id')
             ->join('products', 'order_items.product_id', '=', 'products.id')
+            ->where('orders.tenant_id', $tenantId)
             ->select(
                 'products.name',
                 DB::raw('SUM(order_items.quantity) as total_quantity'),
@@ -96,9 +101,10 @@ class DashboardController extends Controller
             ->orderByDesc('total_quantity')
             ->limit(10)
             ->get();
-        
+
         // Hourly sales pattern (for today)
         $hourlySales = DB::table('orders')
+            ->where('tenant_id', $tenantId)
             ->whereDate('created_at', Carbon::today())
             ->select(
                 DB::raw('HOUR(created_at) as hour'),
@@ -123,6 +129,7 @@ class DashboardController extends Controller
         // Clerk performance table — today vs all time
         $clerkPerformance = DB::table('orders')
             ->join('users', 'orders.user_id', '=', 'users.id')
+            ->where('orders.tenant_id', $tenantId)
             ->where('users.role', 'clerk')
             ->select(
                 'users.id',
@@ -154,6 +161,8 @@ class DashboardController extends Controller
     
     private function ownerDashboard()
     {
+        $tenantId = app(TenantManager::class)->id();
+
         // ── Revenue KPIs ───────────────────────────────────────
         $allTimeRevenue   = Order::sum('total_amount');
         $thisMonthRevenue = Order::whereMonth('created_at', now()->month)
@@ -185,6 +194,7 @@ class DashboardController extends Controller
 
         // ── Payment method breakdown ───────────────────────────
         $paymentBreakdown = DB::table('orders')
+            ->where('tenant_id', $tenantId)
             ->select(DB::raw('payment_method, COUNT(*) as count, SUM(total_amount) as revenue'))
             ->groupBy('payment_method')
             ->get();
@@ -192,6 +202,7 @@ class DashboardController extends Controller
         // ── Staff performance (this month) ─────────────────────
         $staffPerformance = DB::table('orders')
             ->join('users', 'orders.user_id', '=', 'users.id')
+            ->where('orders.tenant_id', $tenantId)
             ->where('users.role', 'clerk')
             ->select(
                 'users.id',
@@ -232,8 +243,8 @@ class DashboardController extends Controller
 
     private function clerkDashboard($userId)
     {
-        // Clerk sees only their own data
-        
+        $tenantId = app(TenantManager::class)->id();
+
         // Personal Statistics
         $totalSales = Order::where('user_id', $userId)->sum('total_amount');
         $totalOrders = Order::where('user_id', $userId)->count();
@@ -283,6 +294,7 @@ class DashboardController extends Controller
             ->join('orders', 'order_items.order_id', '=', 'orders.id')
             ->join('products', 'order_items.product_id', '=', 'products.id')
             ->leftJoin('categories', 'products.category_id', '=', 'categories.id')
+            ->where('orders.tenant_id', $tenantId)
             ->where('orders.user_id', $userId)
             ->select(
                 DB::raw('COALESCE(categories.name, "Uncategorized") as category_name'),
@@ -297,6 +309,7 @@ class DashboardController extends Controller
         $topProducts = DB::table('order_items')
             ->join('orders', 'order_items.order_id', '=', 'orders.id')
             ->join('products', 'order_items.product_id', '=', 'products.id')
+            ->where('orders.tenant_id', $tenantId)
             ->where('orders.user_id', $userId)
             ->select(
                 'products.name',
@@ -310,6 +323,7 @@ class DashboardController extends Controller
         
         // Hourly performance pattern (average for last 7 days)
         $hourlyPattern = DB::table('orders')
+            ->where('tenant_id', $tenantId)
             ->where('user_id', $userId)
             ->where('created_at', '>=', Carbon::now()->subDays(7))
             ->select(

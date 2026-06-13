@@ -48,11 +48,11 @@
                     </td>
                     <td class="text-center">
                         <div class="flex items-center justify-center gap-1">
-                            <a href="{{ route('categories.edit', $category) }}"
+                            <a href="{{ route('categories.edit', ['category' => $category]) }}"
                                class="btn btn-secondary btn-sm btn-icon" title="Edit">
                                 <i class="fas fa-pencil-alt text-xs"></i>
                             </a>
-                            <form action="{{ route('categories.destroy', $category) }}" method="POST"
+                            <form action="{{ route('categories.destroy', ['category' => $category]) }}" method="POST"
                                   data-confirm="Delete category '{{ $category->name }}'? This cannot be undone.">
                                 @csrf @method('DELETE')
                                 <button type="submit" class="btn btn-danger btn-sm btn-icon" title="Delete">

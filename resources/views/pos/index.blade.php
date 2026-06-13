@@ -197,7 +197,7 @@
         </div>
 
         {{-- Cart items --}}
-        <div id="cart-items" class="flex-1 overflow-y-auto px-5 py-3 space-y-2">
+        <div id="cart-items" class="flex-1 min-h-0 overflow-y-auto px-5 py-3 space-y-2">
             <div id="cart-empty" class="flex flex-col items-center justify-center h-full py-10 text-center">
                 <i class="fas fa-shopping-cart text-4xl text-gray-200 mb-3"></i>
                 <p class="text-sm text-gray-400 font-medium">No items in cart</p>

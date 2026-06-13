@@ -3,7 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Models\Category;
+use App\Services\TenantManager;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 class CategoryController extends Controller
 {
@@ -29,8 +31,9 @@ class CategoryController extends Controller
      */
     public function store(Request $request)
     {
+        $tenantId = app(TenantManager::class)->id();
         $request->validate([
-            'name' => 'required|string|max:255|unique:categories'
+            'name' => ['required', 'string', 'max:255', Rule::unique('categories')->where('tenant_id', $tenantId)],
         ]);
 
         Category::create($request->all());
@@ -58,8 +61,9 @@ class CategoryController extends Controller
      */
     public function update(Request $request, Category $category)
     {
+        $tenantId = app(TenantManager::class)->id();
         $request->validate([
-            'name' => 'required|string|max:255|unique:categories,name,' . $category->id
+            'name' => ['required', 'string', 'max:255', Rule::unique('categories', 'name')->ignore($category->id)->where('tenant_id', $tenantId)],
         ]);
 
         $category->update($request->all());

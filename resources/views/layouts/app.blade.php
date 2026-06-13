@@ -206,7 +206,7 @@
 
             {{-- Nav --}}
             <nav class="flex-1 overflow-y-auto px-3 py-4 space-y-0.5">
-                <a href="/dashboard"
+                <a href="{{ route('dashboard') }}"
                    class="sidebar-link {{ request()->routeIs('dashboard') ? 'active' : '' }}">
                     <i class="fas fa-chart-pie sidebar-icon"></i>
                     <span>Dashboard</span>
