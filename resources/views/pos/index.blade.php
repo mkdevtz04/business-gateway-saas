@@ -87,15 +87,27 @@
     {{-- ======== LEFT: Products ======== --}}
     <div class="flex-1 flex flex-col min-w-0 overflow-hidden">
 
-        {{-- Page title + search --}}
+        {{-- Page title + search + barcode --}}
         <div class="mb-4">
             <h1 class="text-xl font-bold text-gray-900 mb-3">Point of Sale</h1>
-            <div class="search-wrapper">
-                <i class="fas fa-search search-icon"></i>
-                <input id="product-search" type="text"
-                       class="form-input w-full bg-white"
-                       placeholder="Search products…"
-                       autocomplete="off">
+            <div class="flex gap-2">
+                <div class="search-wrapper flex-1">
+                    <i class="fas fa-search search-icon"></i>
+                    <input id="product-search" type="text"
+                           class="form-input w-full bg-white"
+                           placeholder="Search products…"
+                           autocomplete="off">
+                </div>
+                <div class="relative flex-shrink-0">
+                    <span class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm">
+                        <i class="fas fa-barcode"></i>
+                    </span>
+                    <input id="barcode-input" type="text"
+                           class="form-input pl-8 w-40 bg-white"
+                           placeholder="Scan SKU…"
+                           autocomplete="off"
+                           title="Focus here and scan a barcode or type SKU + Enter">
+                </div>
             </div>
         </div>
 
@@ -114,6 +126,7 @@
                 <div class="product-card {{ $product->quantity_available <= 0 ? 'out-of-stock' : '' }}"
                      data-product="{{ json_encode($product) }}"
                      data-name="{{ strtolower($product->name) }}"
+                     data-sku="{{ strtolower($product->sku ?? '') }}"
                      data-size="{{ strtolower($product->size ?? '') }}"
                      data-category="{{ strtolower(optional($product->category)->name ?? '') }}">
 
@@ -143,7 +156,7 @@
                             <p class="text-xs text-gray-400 mb-1">{{ $product->size }}</p>
                         @endif
                         <div class="flex items-center justify-between mt-1">
-                            <span class="text-base font-bold text-blue-600">${{ number_format($product->price, 2) }}</span>
+                            <span class="text-base font-bold text-blue-600">{{ $currency }}{{ number_format($product->price, 2) }}</span>
                             @if($product->quantity_available > 0 && $product->quantity_available < 10)
                                 <span class="text-xs font-semibold text-amber-600 bg-amber-50 px-1.5 py-0.5 rounded">Low: {{ $product->quantity_available }}</span>
                             @endif
@@ -269,10 +282,11 @@
 <script>
 let cart         = [];
 let discountType = 'flat'; // 'flat' | 'percent'
+const currency   = @json($currency ?? 'Tsh');
 
 function setDiscountType(type) {
     discountType = type;
-    document.getElementById('disc-prefix').textContent = type === 'percent' ? '%' : '$';
+    document.getElementById('disc-prefix').textContent = type === 'percent' ? '%' : currency;
     document.getElementById('discount-input').placeholder = type === 'percent' ? '0' : '0.00';
     const flatBtn = document.getElementById('disc-type-flat');
     const pctBtn  = document.getElementById('disc-type-pct');
@@ -302,6 +316,28 @@ document.addEventListener('DOMContentLoaded', function () {
 
     // Search
     document.getElementById('product-search').addEventListener('input', filterProducts);
+
+    // Barcode scanner input
+    const barcodeInput = document.getElementById('barcode-input');
+    barcodeInput.addEventListener('keydown', function (e) {
+        if (e.key !== 'Enter') return;
+        e.preventDefault();
+        const sku = this.value.trim().toLowerCase();
+        if (!sku) return;
+        const card = document.querySelector(`.product-card[data-sku="${sku}"]`);
+        if (!card) {
+            showToast(`SKU "${this.value.trim()}" not found`, 'warning');
+        } else if (card.classList.contains('out-of-stock')) {
+            showToast('This product is out of stock', 'warning');
+        } else {
+            addToCart(JSON.parse(card.dataset.product));
+            card.classList.add('just-added');
+            setTimeout(() => card.classList.remove('just-added'), 450);
+            showToast(`Added: ${JSON.parse(card.dataset.product).name}`, 'success');
+        }
+        this.value = '';
+        this.focus();
+    });
 
     // Category tabs
     document.querySelectorAll('.cat-tab').forEach(btn => {
@@ -333,7 +369,7 @@ function filterProducts() {
     const cat = document.querySelector('.cat-tab.active')?.dataset.category || '';
     let visible = 0;
     document.querySelectorAll('.product-card').forEach(card => {
-        const match = (!q || card.dataset.name.includes(q) || card.dataset.size.includes(q) || card.dataset.category.includes(q))
+        const match = (!q || card.dataset.name.includes(q) || card.dataset.size.includes(q) || card.dataset.category.includes(q) || card.dataset.sku.includes(q))
                    && (!cat || card.dataset.category === cat);
         card.style.display = match ? '' : 'none';
         if (match) visible++;
@@ -395,7 +431,7 @@ function updateCartDisplay() {
         div.innerHTML = `
             <div class="flex-1 min-w-0">
                 <p class="text-sm font-semibold text-gray-900 truncate">${item.name}</p>
-                <p class="text-xs text-gray-400 mt-0.5">$${item.price.toFixed(2)} each</p>
+                <p class="text-xs text-gray-400 mt-0.5">${currency}${item.price.toFixed(2)} each</p>
                 <div class="flex items-center gap-2 mt-2">
                     <button class="qty-btn qty-btn-minus" data-id="${item.id}" data-change="-1">−</button>
                     <span class="text-sm font-bold w-5 text-center">${item.quantity}</span>
@@ -403,7 +439,7 @@ function updateCartDisplay() {
                 </div>
             </div>
             <div class="flex flex-col items-end gap-2 flex-shrink-0">
-                <span class="text-sm font-bold">${'$' + (lineTotal + lineTax).toFixed(2)}</span>
+                <span class="text-sm font-bold">${currency + (lineTotal + lineTax).toFixed(2)}</span>
                 <button class="remove-btn text-gray-300 hover:text-red-500 transition-colors" data-id="${item.id}">
                     <i class="fas fa-trash-alt text-xs"></i>
                 </button>
@@ -423,10 +459,10 @@ function updateCartDisplay() {
         : 0;
     const finalTotal     = gross - discountAmount;
 
-    document.getElementById('subtotal').textContent     = `$${subtotal.toFixed(2)}`;
-    document.getElementById('tax').textContent          = `$${totalTax.toFixed(2)}`;
-    document.getElementById('discount-line').textContent = discountAmount > 0 ? `-$${discountAmount.toFixed(2)}` : '—';
-    document.getElementById('total').textContent        = `$${finalTotal.toFixed(2)}`;
+    document.getElementById('subtotal').textContent     = `${currency}${subtotal.toFixed(2)}`;
+    document.getElementById('tax').textContent          = `${currency}${totalTax.toFixed(2)}`;
+    document.getElementById('discount-line').textContent = discountAmount > 0 ? `-${currency}${discountAmount.toFixed(2)}` : '—';
+    document.getElementById('total').textContent        = `${currency}${finalTotal.toFixed(2)}`;
 }
 
 function updateQty(id, change) {

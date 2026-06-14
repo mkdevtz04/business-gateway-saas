@@ -37,7 +37,7 @@
             </span>
         </div>
         <p class="text-sm text-gray-500 font-medium">Total Revenue</p>
-        <p class="text-2xl font-extrabold text-gray-900 mt-0.5" data-count="{{ $totalSales }}" data-prefix="$" data-decimals="0">$0</p>
+        <p class="text-2xl font-extrabold text-gray-900 mt-0.5" data-count="{{ $totalSales }}" data-prefix="{{ $currency }}" data-decimals="0">$0</p>
         <p class="text-xs text-gray-400 mt-1">All-time earnings</p>
     </div>
 
@@ -162,7 +162,7 @@
                             </div>
                         </td>
                         <td class="text-gray-700">{{ $order->customer?->name ?? 'Walk-in' }}</td>
-                        <td class="font-semibold">${{ number_format($order->total_amount,2) }}</td>
+                        <td class="font-semibold">{{ $currency }}{{ number_format($order->total_amount,2) }}</td>
                         <td class="text-gray-400 text-xs">{{ $order->created_at->diffForHumans() }}</td>
                     </tr>
                     @empty
@@ -185,7 +185,7 @@
                     <p class="text-sm font-semibold text-gray-900 truncate">{{ $prod->name }}</p>
                     <p class="text-xs text-gray-400">{{ number_format($prod->total_quantity) }} sold</p>
                 </div>
-                <span class="text-sm font-bold text-gray-900 ml-3">${{ number_format($prod->total_revenue) }}</span>
+                <span class="text-sm font-bold text-gray-900 ml-3">{{ $currency }}{{ number_format($prod->total_revenue) }}</span>
             </div>
             @endforeach
         </div>
@@ -225,10 +225,10 @@
                         <span class="badge badge-blue">{{ $clerk->today_orders }}</span>
                     </td>
                     <td class="text-right font-semibold {{ $clerk->today_revenue > 0 ? 'text-emerald-600' : 'text-gray-400' }}">
-                        ${{ number_format($clerk->today_revenue, 2) }}
+                        {{ $currency }}{{ number_format($clerk->today_revenue, 2) }}
                     </td>
                     <td class="text-right text-gray-500">{{ number_format($clerk->total_orders) }}</td>
-                    <td class="text-right text-gray-600 font-medium">${{ number_format($clerk->total_revenue, 2) }}</td>
+                    <td class="text-right text-gray-600 font-medium">{{ $currency }}{{ number_format($clerk->total_revenue, 2) }}</td>
                     <td class="text-center">
                         <a href="{{ route('orders.index', ['clerk_id' => $clerk->id]) }}"
                            class="text-xs text-blue-600 hover:text-blue-800 font-medium">
@@ -248,6 +248,7 @@
 
 @push('scripts')
 <script>
+const currency = @json($currency ?? 'Tsh');
 document.addEventListener('DOMContentLoaded', function () {
 
     // ── Animated counters ─────────────────────────────────
@@ -284,7 +285,7 @@ document.addEventListener('DOMContentLoaded', function () {
             interaction: { intersect: false, mode: 'index' },
             plugins: { legend: { display: false } },
             scales: { x: { ...scaleOpts, grid: { display: false } },
-                      y: { ...scaleOpts, ticks: { ...scaleOpts.ticks, callback: v => '$' + v.toLocaleString() } } } }
+                      y: { ...scaleOpts, ticks: { ...scaleOpts.ticks, callback: v => currency + v.toLocaleString() } } } }
     });
 
     // Category
@@ -306,7 +307,7 @@ document.addEventListener('DOMContentLoaded', function () {
         options: { responsive: true, maintainAspectRatio: false,
             plugins: { legend: { display: false } },
             scales: { x: { ...scaleOpts, grid: { display: false } },
-                      y: { ...scaleOpts, ticks: { ...scaleOpts.ticks, callback: v => '$' + v.toLocaleString() } } } }
+                      y: { ...scaleOpts, ticks: { ...scaleOpts.ticks, callback: v => currency + v.toLocaleString() } } } }
     });
 
     // Hourly
@@ -318,7 +319,7 @@ document.addEventListener('DOMContentLoaded', function () {
         options: { responsive: true, maintainAspectRatio: false,
             plugins: { legend: { display: false } },
             scales: { x: { ...scaleOpts, grid: { display: false } },
-                      y: { ...scaleOpts, ticks: { ...scaleOpts.ticks, callback: v => '$' + v } } } }
+                      y: { ...scaleOpts, ticks: { ...scaleOpts.ticks, callback: v => currency + v } } } }
     });
 });
 </script>

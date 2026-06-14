@@ -21,7 +21,7 @@
 <body>
     <div class="receipt-container">
         <div class="header">
-            <img src="{{ asset('storage/logos/mkdev.png') }}" alt="Business Logo" class="logo">
+            <img src="{{ asset('images/mkposicon.png') }}" alt="Business Logo" class="logo">
             <h1>Business Gateway POS</h1>
             <p>Official Receipt</p>
         </div>
@@ -49,20 +49,20 @@
                 <tr>
                     <td>{{ $item->product->name }}</td>
                     <td>{{ $item->quantity }}</td>
-                    <td>${{ number_format($item->price, 2) }}</td>
+                    <td>{{ $currentTenant->currency_symbol ?? 'Tsh' }}{{ number_format($item->price, 2) }}</td>
                     <td>{{ $item->discount ?? 0 }}%</td>
-                    <td>${{ number_format($item->tax, 2) }}</td>
-                    <td>${{ number_format($item->subtotal, 2) }}</td>
+                    <td>{{ $currentTenant->currency_symbol ?? 'Tsh' }}{{ number_format($item->tax, 2) }}</td>
+                    <td>{{ $currentTenant->currency_symbol ?? 'Tsh' }}{{ number_format($item->subtotal, 2) }}</td>
                 </tr>
                 @endforeach
             </tbody>
         </table>
         <div class="summary">
-            <p><strong>Subtotal:</strong> ${{ number_format($order->total_amount - $order->total_tax + $order->total_discount, 2) }}</p>
-            <p><strong>Total Discount:</strong> ${{ number_format($order->total_discount, 2) }}</p>
-            <p><strong>Total Tax:</strong> ${{ number_format($order->total_tax, 2) }}</p>
+            <p><strong>Subtotal:</strong> {{ $currentTenant->currency_symbol ?? 'Tsh' }}{{ number_format($order->total_amount - $order->total_tax + $order->total_discount, 2) }}</p>
+            <p><strong>Total Discount:</strong> {{ $currentTenant->currency_symbol ?? 'Tsh' }}{{ number_format($order->total_discount, 2) }}</p>
+            <p><strong>Total Tax:</strong> {{ $currentTenant->currency_symbol ?? 'Tsh' }}{{ number_format($order->total_tax, 2) }}</p>
             <p style="font-size: 1.2em; font-weight: bold; color: #2545d4;">
-                Total Due: ${{ number_format($order->total_amount, 2) }}
+                Total Due: {{ $currentTenant->currency_symbol ?? 'Tsh' }}{{ number_format($order->total_amount, 2) }}
             </p>
         </div>
         <div class="footer">

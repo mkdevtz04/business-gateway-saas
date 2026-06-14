@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Product;
 use App\Models\Category;
+use App\Services\PlanLimitService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
@@ -42,7 +43,15 @@ class ProductController extends Controller
             'image'              => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
         ]);
 
-        $data = $request->except('image');
+        if (app(PlanLimitService::class)->productsReached()) {
+            $limit = app(PlanLimitService::class)->productLimit();
+            return back()->withInput()->with('error', "Your plan allows a maximum of {$limit} products. Upgrade to Pro for unlimited.");
+        }
+
+        $data = $request->only([
+            'name', 'sku', 'category_id', 'quantity_available', 'low_stock_threshold',
+            'size', 'price', 'cost_price', 'tax_rate',
+        ]);
         $data['is_active'] = $request->boolean('is_active');
 
         if ($request->hasFile('image')) {
@@ -77,7 +86,10 @@ class ProductController extends Controller
             'image'              => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
         ]);
 
-        $data = $request->except('image');
+        $data = $request->only([
+            'name', 'sku', 'category_id', 'quantity_available', 'low_stock_threshold',
+            'size', 'price', 'cost_price', 'tax_rate',
+        ]);
         $data['is_active'] = $request->boolean('is_active');
 
         if ($request->hasFile('image')) {

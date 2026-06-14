@@ -13,6 +13,10 @@ class Tenant extends Model
         'plan',
         'status',
         'trial_ends_at',
+        'currency_symbol',
+        'logo_path',
+        'receipt_header',
+        'receipt_footer',
     ];
 
     protected $casts = [

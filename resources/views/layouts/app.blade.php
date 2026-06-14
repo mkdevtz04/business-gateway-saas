@@ -70,19 +70,19 @@
         .btn-sm  { padding: 5px 10px; font-size: 0.8125rem; }
         .btn-icon { padding: 7px; border-radius: 7px; }
 
-        /* ── Badges ───────────────────────────────── */
-        .badge { display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 99px; font-size: 0.75rem; font-weight: 600; }
-        .badge-green  { background: #D1FAE5; color: #065F46; }
-        .badge-red    { background: #FEE2E2; color: #991B1B; }
-        .badge-blue   { background: #DBEAFE; color: #1E40AF; }
-        .badge-amber  { background: #FEF3C7; color: #92400E; }
-        .badge-gray   { background: #F3F4F6; color: #4B5563; }
-        .badge-purple { background: #EDE9FE; color: #5B21B6; }
+        /* ── Badges — text only, no background ───── */
+        .badge { display: inline-flex; align-items: center; gap: 4px; font-size: 0.75rem; font-weight: 600; }
+        .badge-green  { color: #059669; }
+        .badge-red    { color: #DC2626; }
+        .badge-blue   { color: #2563EB; }
+        .badge-amber  { color: #D97706; }
+        .badge-gray   { color: #6B7280; }
+        .badge-purple { color: #7C3AED; }
 
-        /* Status badges */
-        .status-instock  { background: #1E293B; color: #fff; padding: 3px 10px; border-radius: 99px; font-size: 0.75rem; font-weight: 600; display: inline-flex; align-items: center; }
-        .status-lowstock { background: transparent; color: #92400E; border: 1.5px solid #FCD34D; padding: 2px 9px; border-radius: 99px; font-size: 0.75rem; font-weight: 600; display: inline-flex; align-items: center; }
-        .status-outstock { background: #EF4444; color: #fff; padding: 3px 10px; border-radius: 99px; font-size: 0.75rem; font-weight: 600; display: inline-flex; align-items: center; }
+        /* Status text */
+        .status-instock  { color: #059669; font-size: 0.75rem; font-weight: 600; display: inline-flex; align-items: center; gap: 4px; }
+        .status-lowstock { color: #D97706; font-size: 0.75rem; font-weight: 600; display: inline-flex; align-items: center; gap: 4px; }
+        .status-outstock { color: #DC2626; font-size: 0.75rem; font-weight: 600; display: inline-flex; align-items: center; gap: 4px; }
 
         /* ── Form fields ──────────────────────────── */
         .form-group  { margin-bottom: 1rem; }
@@ -147,8 +147,11 @@
         html.dark .form-label             { color: #CBD5E1 !important; }
         html.dark .btn-secondary          { background-color: #334155 !important; color: #CBD5E1 !important; }
         html.dark .btn-secondary:hover    { background-color: #475569 !important; color: #F1F5F9 !important; }
-        html.dark .badge-gray             { background-color: #334155 !important; color: #94A3B8 !important; }
-        html.dark .badge-blue             { background-color: rgba(37,99,235,0.2) !important; color: #93C5FD !important; }
+        html.dark .badge-gray   { color: #94A3B8 !important; }
+        html.dark .badge-blue   { color: #93C5FD !important; }
+        html.dark .badge-green  { color: #34D399 !important; }
+        html.dark .badge-red    { color: #F87171 !important; }
+        html.dark .badge-amber  { color: #FCD34D !important; }
         html.dark select option           { background-color: #1E293B; color: #F1F5F9; }
         html.dark .rounded-2xl.border,
         html.dark .rounded-2xl.border-gray-200 { border-color: #334155 !important; }
@@ -182,7 +185,7 @@
             $stockAlerts = 0;
             if (in_array(auth()->user()->role, ['admin', 'owner'])) {
                 $lowStockCount = \App\Models\Product::where('quantity_available', '>', 0)
-                    ->where('quantity_available', '<', 10)->count();
+                    ->whereColumn('quantity_available', '<', 'low_stock_threshold')->count();
                 $outStockCount = \App\Models\Product::where('quantity_available', '<=', 0)->count();
                 $stockAlerts   = $lowStockCount + $outStockCount;
             }
@@ -193,10 +196,9 @@
 
             {{-- Brand --}}
             <div class="flex items-center gap-2.5 px-5 py-5 border-b border-gray-200">
-                <div class="w-8 h-8 rounded-lg overflow-hidden flex-shrink-0">
-                    <img src="{{ asset('storage/logos/mkdev.png') }}" alt="Logo"
-                         class="w-full h-full object-contain"
-                         onerror="this.parentElement.classList.add('bg-blue-600'); this.style.display='none'">
+                <div class="w-8 h-8 flex-shrink-0">
+                    <img src="{{ asset('images/mkposicon.png') }}" alt="Business Gateway"
+                         class="w-full h-full object-contain">
                 </div>
                 <div>
                     <div class="text-sm font-bold text-gray-900 leading-tight">Business Gateway</div>
@@ -277,6 +279,12 @@
                 </a>
                 @endif
 
+                <a href="{{ route('settings.edit') }}"
+                   class="sidebar-link {{ request()->routeIs('settings.*') ? 'active' : '' }}">
+                    <i class="fas fa-cog sidebar-icon"></i>
+                    <span>Settings</span>
+                </a>
+
                 @elseif($role === 'clerk')
                 <div class="pt-5 pb-2 px-3">
                     <p class="text-xs font-semibold text-gray-400 uppercase tracking-wider">Sales Operations</p>
@@ -290,6 +298,11 @@
                    class="sidebar-link {{ request()->routeIs('orders.*') ? 'active' : '' }}">
                     <i class="fas fa-list-alt sidebar-icon"></i>
                     <span>My Orders</span>
+                </a>
+                <a href="{{ route('shifts.history') }}"
+                   class="sidebar-link {{ request()->routeIs('shifts.*') ? 'active' : '' }}">
+                    <i class="fas fa-clock sidebar-icon"></i>
+                    <span>My Shifts</span>
                 </a>
                 @endif
             </nav>
@@ -371,6 +384,23 @@
                     </div>
                 </div>
             </header>
+
+            {{-- Impersonation banner --}}
+            @if(session('impersonating_super_admin'))
+            <div class="flex-shrink-0 bg-amber-400 text-amber-900 px-6 py-2.5 flex items-center justify-between text-sm font-medium print:hidden">
+                <span>
+                    <i class="fas fa-user-secret mr-2"></i>
+                    You are impersonating <strong>{{ $currentTenant->name }}</strong> as super admin.
+                </span>
+                <form method="POST" action="{{ route('super.stop-impersonating') }}">
+                    @csrf
+                    <button type="submit"
+                            class="bg-amber-900 text-amber-50 hover:bg-amber-800 px-3 py-1 rounded-lg text-xs font-semibold transition-colors">
+                        <i class="fas fa-sign-out-alt mr-1"></i> Stop Impersonating
+                    </button>
+                </form>
+            </div>
+            @endif
 
             <main class="flex-1 overflow-y-auto">
                 {{-- Flash toasts --}}

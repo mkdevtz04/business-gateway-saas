@@ -254,9 +254,9 @@
                 <td class="text-center">
                     <span class="qty-badge">{{ $item->quantity }}</span>
                 </td>
-                <td class="text-right">${{ number_format($item->price, 2) }}</td>
-                <td class="text-right">${{ number_format($item->tax, 2) }}</td>
-                <td class="text-right font-bold">${{ number_format($item->subtotal, 2) }}</td>
+                <td class="text-right">{{ $currentTenant->currency_symbol ?? 'Tsh' }}{{ number_format($item->price, 2) }}</td>
+                <td class="text-right">{{ $currentTenant->currency_symbol ?? 'Tsh' }}{{ number_format($item->tax, 2) }}</td>
+                <td class="text-right font-bold">{{ $currentTenant->currency_symbol ?? 'Tsh' }}{{ number_format($item->subtotal, 2) }}</td>
             </tr>
             @endforeach
         </tbody>
@@ -272,16 +272,16 @@
         <div class="summary-box">
             <div class="sum-row">
                 <span>Subtotal</span>
-                <span class="val">${{ number_format($subtotalBase, 2) }}</span>
+                <span class="val">{{ $currentTenant->currency_symbol ?? 'Tsh' }}{{ number_format($subtotalBase, 2) }}</span>
             </div>
             <div class="sum-row">
                 <span>Tax</span>
-                <span class="val">${{ number_format($taxTotal, 2) }}</span>
+                <span class="val">{{ $currentTenant->currency_symbol ?? 'Tsh' }}{{ number_format($taxTotal, 2) }}</span>
             </div>
             <div class="sum-divider"></div>
             <div class="sum-total">
                 <span>Total</span>
-                <span>${{ number_format($order->total_amount, 2) }}</span>
+                <span>{{ $currentTenant->currency_symbol ?? 'Tsh' }}{{ number_format($order->total_amount, 2) }}</span>
             </div>
         </div>
     </div>

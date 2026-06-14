@@ -89,10 +89,10 @@
                         @endif
                     </td>
                     {{-- Selling Price --}}
-                    <td class="font-semibold text-gray-900">${{ number_format($product->price, 2) }}</td>
+                    <td class="font-semibold text-gray-900">{{ $currency }}{{ number_format($product->price, 2) }}</td>
                     {{-- Cost Price --}}
                     <td class="text-gray-500">
-                        {{ $product->cost_price ? '$' . number_format($product->cost_price, 2) : '—' }}
+                        {{ $product->cost_price ? $currency . number_format($product->cost_price, 2) : '—' }}
                     </td>
                     {{-- Margin --}}
                     <td>

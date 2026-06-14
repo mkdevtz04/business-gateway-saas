@@ -29,7 +29,7 @@
             <span class="text-xs font-semibold text-gray-400">Today</span>
         </div>
         <p class="text-sm text-gray-500 font-medium">Today's Revenue</p>
-        <p class="text-2xl font-extrabold text-gray-900 mt-0.5">${{ number_format($todayRevenue, 2) }}</p>
+        <p class="text-2xl font-extrabold text-gray-900 mt-0.5">{{ $currency }}{{ number_format($todayRevenue, 2) }}</p>
         <p class="text-xs text-gray-400 mt-1">{{ $activeStaffToday }} clerk(s) active</p>
     </div>
 
@@ -45,8 +45,8 @@
             </span>
         </div>
         <p class="text-sm text-gray-500 font-medium">This Month</p>
-        <p class="text-2xl font-extrabold text-gray-900 mt-0.5">${{ number_format($thisMonthRevenue, 2) }}</p>
-        <p class="text-xs text-gray-400 mt-1">vs ${{ number_format($lastMonthRevenue, 2) }} last month</p>
+        <p class="text-2xl font-extrabold text-gray-900 mt-0.5">{{ $currency }}{{ number_format($thisMonthRevenue, 2) }}</p>
+        <p class="text-xs text-gray-400 mt-1">vs {{ $currency }}{{ number_format($lastMonthRevenue, 2) }} last month</p>
     </div>
 
     {{-- Monthly Orders --}}
@@ -73,7 +73,7 @@
             <span class="text-xs font-semibold text-gray-400">All time</span>
         </div>
         <p class="text-sm text-gray-500 font-medium">Total Revenue</p>
-        <p class="text-2xl font-extrabold text-gray-900 mt-0.5">${{ number_format($allTimeRevenue, 2) }}</p>
+        <p class="text-2xl font-extrabold text-gray-900 mt-0.5">{{ $currency }}{{ number_format($allTimeRevenue, 2) }}</p>
         <p class="text-xs text-gray-400 mt-1">{{ $totalStaff }} sales {{ Str::plural('clerk', $totalStaff) }}</p>
     </div>
 </div>
@@ -111,7 +111,7 @@
                         <span class="text-gray-600 capitalize">{{ $p->payment_method }}</span>
                     </div>
                     <div class="text-right">
-                        <span class="font-semibold text-gray-900">${{ number_format($p->revenue, 2) }}</span>
+                        <span class="font-semibold text-gray-900">{{ $currency }}{{ number_format($p->revenue, 2) }}</span>
                         <span class="text-gray-400 text-xs ml-1">({{ $p->count }})</span>
                     </div>
                 </div>
@@ -163,11 +163,11 @@
                         <span class="badge badge-blue">{{ $clerk->today_orders }}</span>
                     </td>
                     <td class="font-semibold {{ $clerk->today_revenue > 0 ? 'text-emerald-600' : 'text-gray-300' }}">
-                        ${{ number_format($clerk->today_revenue, 2) }}
+                        {{ $currency }}{{ number_format($clerk->today_revenue, 2) }}
                     </td>
                     <td class="text-gray-600">{{ number_format($clerk->month_orders) }}</td>
-                    <td class="font-semibold text-gray-900">${{ number_format($clerk->month_revenue, 2) }}</td>
-                    <td class="text-gray-500">${{ number_format($clerk->avg_order, 2) }}</td>
+                    <td class="font-semibold text-gray-900">{{ $currency }}{{ number_format($clerk->month_revenue, 2) }}</td>
+                    <td class="text-gray-500">{{ $currency }}{{ number_format($clerk->avg_order, 2) }}</td>
                     <td class="text-center">
                         <a href="{{ route('orders.index', ['clerk_id' => $clerk->id]) }}"
                            class="text-xs text-blue-600 hover:underline font-medium">
@@ -273,7 +273,7 @@
                                 {{ ucfirst($order->payment_method) }}
                             </span>
                         </td>
-                        <td class="font-semibold text-gray-900 text-sm">${{ number_format($order->total_amount, 2) }}</td>
+                        <td class="font-semibold text-gray-900 text-sm">{{ $currency }}{{ number_format($order->total_amount, 2) }}</td>
                         <td class="text-gray-400 text-xs">{{ $order->created_at->diffForHumans() }}</td>
                     </tr>
                     @empty
@@ -287,6 +287,7 @@
 
 @push('scripts')
 <script>
+const currency = @json($currency ?? 'Tsh');
 document.addEventListener('DOMContentLoaded', function () {
     const gridColor  = '#F3F4F6';
     const labelColor = '#9CA3AF';
@@ -314,7 +315,7 @@ document.addEventListener('DOMContentLoaded', function () {
             plugins: { legend: { display: false } },
             scales: {
                 x: { ...scaleOpts, grid: { display: false } },
-                y: { ...scaleOpts, ticks: { ...scaleOpts.ticks, callback: v => '$' + v.toLocaleString() } }
+                y: { ...scaleOpts, ticks: { ...scaleOpts.ticks, callback: v => currency + v.toLocaleString() } }
             }
         }
     });

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use App\Services\PlanLimitService;
 use App\Services\TenantManager;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -42,11 +43,16 @@ class UserController extends Controller
             'role'     => ['required', 'in:admin,clerk,owner'],
         ]);
 
+        if ($request->role === 'clerk' && app(PlanLimitService::class)->clerksReached()) {
+            $limit = app(PlanLimitService::class)->clerkLimit();
+            return back()->withInput()->with('error', "Your plan allows a maximum of {$limit} clerk(s). Upgrade to Pro for unlimited.");
+        }
+
         User::create([
-            'name' => $request->name,
-            'email' => $request->email,
+            'name'     => $request->name,
+            'email'    => $request->email,
             'password' => Hash::make($request->password),
-            'role' => $request->role,
+            'role'     => $request->role,
         ]);
 
         return redirect()->route('users.index')->with('success', 'User created successfully');

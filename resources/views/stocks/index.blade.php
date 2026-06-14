@@ -112,7 +112,7 @@
                         </span>
                     </td>
                     <td class="text-gray-500">{{ $product->size ?: '—' }}</td>
-                    <td class="text-right font-semibold text-gray-900">${{ number_format($product->price, 2) }}</td>
+                    <td class="text-right font-semibold text-gray-900">Tsh{{ number_format($product->price, 2) }}</td>
                     <td class="text-right text-gray-500">{{ $product->tax_rate }}%</td>
                     <td>
                         @if($status === 'out')

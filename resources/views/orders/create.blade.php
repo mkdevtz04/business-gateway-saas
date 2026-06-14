@@ -71,6 +71,7 @@
 
     @push('scripts')
         <script>
+            const currency = @json($currency ?? 'Tsh');
             const productSearch = document.getElementById('product_search');
             const productSelect = document.getElementById('product_id');
             const quantityInput = document.getElementById('quantity');
@@ -108,7 +109,7 @@
                     products.forEach(product => {
                         const option = document.createElement('option');
                         option.value = product.id;
-                        option.text = `${product.name} ($${parseFloat(product.price).toFixed(2)})`;
+                        option.text = `${product.name} (${currency}${parseFloat(product.price).toFixed(2)})`;
                         option.dataset.price = product.price;
                         option.dataset.taxRate = product.tax_rate || 0;
                         productSelect.appendChild(option);

@@ -19,6 +19,7 @@ class User extends Authenticatable
         'password',
         'role',
         'tenant_id',
+        'is_super_admin',
     ];
 
     protected $hidden = [
@@ -28,5 +29,6 @@ class User extends Authenticatable
 
     protected $casts = [
         'email_verified_at' => 'datetime',
+        'is_super_admin'    => 'boolean',
     ];
 }

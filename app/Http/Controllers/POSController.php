@@ -4,7 +4,9 @@ namespace App\Http\Controllers;
 
 use App\Models\Order;
 use App\Models\Product;
-use App\Models\Customer; // <-- Import Customer model
+use App\Models\Customer;
+use App\Models\Shift;
+use App\Services\PlanLimitService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -13,17 +15,22 @@ class POSController extends Controller
 {
     public function index()
     {
-        $products = Product::with('category')->where('is_active', true)->get();
-        $customers = Customer::orderBy('name')->get(); // <-- Fetch customers
-        
-        // Pass both to the view
-        return view('pos.index', compact('products', 'customers'));
+        $products  = Product::with('category')->where('is_active', true)->get();
+        $customers = Customer::orderBy('name')->get();
+        $shift     = Shift::where('user_id', auth()->id())->whereNull('closed_at')->latest()->first();
+
+        return view('pos.index', compact('products', 'customers', 'shift'));
     }
 
     public function checkout(Request $request)
     {
         try {
             DB::beginTransaction();
+
+            if (app(PlanLimitService::class)->monthlyOrdersReached()) {
+                $limit = app(PlanLimitService::class)->orderLimit();
+                return response()->json(['success' => false, 'message' => "Monthly order limit of {$limit} reached. Upgrade to Pro for unlimited."], 422);
+            }
 
             $request->validate([
                 'products'          => 'required|array|min:1',
@@ -86,8 +93,11 @@ class POSController extends Controller
 
             $totalAmount = $grossTotal - $discountAmount;
 
+            $activeShift = Shift::where('user_id', auth()->id())->whereNull('closed_at')->latest()->first();
+
             $order = Order::create([
                 'user_id'         => auth()->id(),
+                'shift_id'        => $activeShift?->id,
                 'customer_id'     => $customerId,
                 'payment_method'  => $request->payment_method,
                 'total_amount'    => $totalAmount,

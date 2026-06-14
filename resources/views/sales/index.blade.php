@@ -26,7 +26,7 @@
                     <td class="p-3">{{ $sale->product->name }}</td>
                     <td class="p-3">{{ $sale->quantity }}</td>
                     <td class="p-3">{{ $sale->discount }}%</td>
-                    <td class="p-3">${{ number_format($sale->total_amount, 2) }}</td>
+                    <td class="p-3">{{ $currency }}{{ number_format($sale->total_amount, 2) }}</td>
                     <td class="p-3">{{ $sale->user->name }}</td>
                 </tr>
             @endforeach

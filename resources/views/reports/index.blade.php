@@ -70,7 +70,7 @@
             </span>
         </div>
         <p class="text-sm text-gray-500 font-medium">Total Revenue</p>
-        <p class="text-2xl font-extrabold text-gray-900 mt-0.5">${{ number_format($totalRevenue, 2) }}</p>
+        <p class="text-2xl font-extrabold text-gray-900 mt-0.5">{{ $currency }}{{ number_format($totalRevenue, 2) }}</p>
         <p class="text-xs text-gray-400 mt-1">vs previous period</p>
     </div>
     <div class="bg-white rounded-2xl p-5 shadow-sm">
@@ -86,14 +86,14 @@
             <i class="fas fa-chart-bar text-violet-500"></i>
         </div>
         <p class="text-sm text-gray-500 font-medium">Avg. Order Value</p>
-        <p class="text-2xl font-extrabold text-gray-900 mt-0.5">${{ number_format($avgOrderValue, 2) }}</p>
+        <p class="text-2xl font-extrabold text-gray-900 mt-0.5">{{ $currency }}{{ number_format($avgOrderValue, 2) }}</p>
     </div>
     <div class="bg-white rounded-2xl p-5 shadow-sm">
         <div class="w-10 h-10 rounded-xl bg-orange-50 flex items-center justify-center mb-3">
             <i class="fas fa-box text-orange-500"></i>
         </div>
         <p class="text-sm text-gray-500 font-medium">Units Sold</p>
-        <p class="text-2xl font-extrabold text-gray-900 mt-0.5">{{ number_format($totalUnits) }}</p>
+        <p class="text-2xl font-extrabold text-gray-900 mt-0.5">{{ $currency }}{{ number_format($totalUnits) }}</p>
     </div>
 </div>
 
@@ -122,7 +122,7 @@
                 @foreach($byPayment as $p)
                 <div class="flex justify-between text-sm">
                     <span class="text-gray-500 capitalize">{{ $p->payment_method }}</span>
-                    <span class="font-semibold text-gray-900">${{ number_format($p->revenue, 2) }}
+                    <span class="font-semibold text-gray-900">{{ $currency }}{{ number_format($p->revenue, 2) }}
                         <span class="text-gray-400 font-normal">({{ $p->count }})</span>
                     </span>
                 </div>
@@ -154,7 +154,7 @@
                         <td class="text-gray-400 font-medium w-8">{{ $i + 1 }}</td>
                         <td class="font-medium text-gray-900">{{ $p->name }}</td>
                         <td class="text-right text-gray-500">{{ number_format($p->qty) }}</td>
-                        <td class="text-right font-semibold text-gray-900">${{ number_format($p->revenue, 2) }}</td>
+                        <td class="text-right font-semibold text-gray-900">{{ $currency }}{{ number_format($p->revenue, 2) }}</td>
                     </tr>
                     @empty
                     <tr><td colspan="4" class="text-center py-6 text-gray-400">No data</td></tr>
@@ -189,7 +189,7 @@
                             </div>
                         </td>
                         <td class="text-right text-gray-500">{{ $clerk->order_count }}</td>
-                        <td class="text-right font-semibold text-gray-900">${{ number_format($clerk->revenue, 2) }}</td>
+                        <td class="text-right font-semibold text-gray-900">{{ $currency }}{{ number_format($clerk->revenue, 2) }}</td>
                     </tr>
                     @empty
                     <tr><td colspan="3" class="text-center py-6 text-gray-400">No data</td></tr>
@@ -232,7 +232,7 @@
                             {{ ucfirst($order->payment_method) }}
                         </span>
                     </td>
-                    <td class="text-right font-semibold">${{ number_format($order->total_amount, 2) }}</td>
+                    <td class="text-right font-semibold">{{ $currency }}{{ number_format($order->total_amount, 2) }}</td>
                     <td class="text-gray-400 text-xs">{{ $order->created_at->format('M d, Y  H:i') }}</td>
                     <td class="text-center">
                         <a href="#" class="text-blue-600 hover:text-blue-800 text-xs">
@@ -257,6 +257,7 @@
 
 @push('scripts')
 <script>
+const currency = @json($currency ?? 'Tsh');
 document.addEventListener('DOMContentLoaded', function () {
     const gridColor  = '#F3F4F6';
     const labelColor = '#9CA3AF';
@@ -278,7 +279,7 @@ document.addEventListener('DOMContentLoaded', function () {
             plugins: { legend: { display: false } },
             scales: {
                 x: { ...scaleOpts, grid: { display: false } },
-                y: { ...scaleOpts, ticks: { ...scaleOpts.ticks, callback: v => '$' + v.toLocaleString() } }
+                y: { ...scaleOpts, ticks: { ...scaleOpts.ticks, callback: v => currency + v.toLocaleString() } }
             }
         }
     });

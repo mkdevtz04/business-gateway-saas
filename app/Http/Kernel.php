@@ -77,7 +77,9 @@ class Kernel extends HttpKernel
         'throttle' => \Illuminate\Routing\Middleware\ThrottleRequests::class,
         'verified' => \Illuminate\Auth\Middleware\EnsureEmailIsVerified::class,
         'bindings' => \Illuminate\Routing\Middleware\SubstituteBindings::class,
-        'tenant' => \App\Http\Middleware\TenantMiddleware::class,
-        'role' => \App\Http\Middleware\RoleMiddleware::class,
+        'tenant'      => \App\Http\Middleware\TenantMiddleware::class,
+        'role'        => \App\Http\Middleware\RoleMiddleware::class,
+        'super.admin'   => \App\Http\Middleware\SuperAdminMiddleware::class,
+        'require.shift' => \App\Http\Middleware\RequireOpenShift::class,
     ];
 }

@@ -37,7 +37,7 @@
             <i class="fas fa-dollar-sign text-emerald-500"></i>
         </div>
         <p class="text-sm text-gray-500 font-medium">Total Spent</p>
-        <p class="text-2xl font-extrabold text-gray-900 mt-0.5">${{ number_format($totalSpent, 2) }}</p>
+        <p class="text-2xl font-extrabold text-gray-900 mt-0.5">{{ $currency }}{{ number_format($totalSpent, 2) }}</p>
         <p class="text-xs text-gray-400 mt-1">Across {{ $orderCount }} orders</p>
     </div>
 
@@ -46,7 +46,7 @@
             <i class="fas fa-receipt text-violet-500"></i>
         </div>
         <p class="text-sm text-gray-500 font-medium">Avg. Order Value</p>
-        <p class="text-2xl font-extrabold text-gray-900 mt-0.5">${{ number_format($avgOrder, 2) }}</p>
+        <p class="text-2xl font-extrabold text-gray-900 mt-0.5">{{ $currency }}{{ number_format($avgOrder, 2) }}</p>
         <p class="text-xs text-gray-400 mt-1">Per transaction</p>
     </div>
 </div>
@@ -86,7 +86,7 @@
                             {{ ucfirst($order->payment_method) }}
                         </span>
                     </td>
-                    <td class="text-right font-semibold text-gray-900">${{ number_format($order->total_amount, 2) }}</td>
+                    <td class="text-right font-semibold text-gray-900">{{ $currency }}{{ number_format($order->total_amount, 2) }}</td>
                     <td class="text-gray-400 text-xs">{{ $order->created_at->format('M d, Y  H:i') }}</td>
                     <td class="text-center">
                         <a href="{{ route('orders.show', ['order' => $order]) }}"

@@ -22,7 +22,7 @@
             <i class="fas fa-dollar-sign text-emerald-500"></i>
         </div>
         <p class="text-sm text-gray-500 font-medium">Total Revenue</p>
-        <p class="text-2xl font-extrabold text-gray-900 mt-0.5">${{ number_format($totalRevenue, 2) }}</p>
+        <p class="text-2xl font-extrabold text-gray-900 mt-0.5">Tsh {{ number_format($totalRevenue, 2) }}</p>
     </div>
     <div class="bg-white rounded-2xl p-5 shadow-sm">
         <div class="w-10 h-10 rounded-xl bg-violet-50 flex items-center justify-center mb-3">
@@ -30,7 +30,7 @@
         </div>
         <p class="text-sm text-gray-500 font-medium">Avg. Spend / Customer</p>
         <p class="text-2xl font-extrabold text-gray-900 mt-0.5">
-            ${{ $totalCustomers > 0 ? number_format($totalRevenue / $totalCustomers, 2) : '0.00' }}
+            Tsh {{ $totalCustomers > 0 ? number_format($totalRevenue / $totalCustomers, 2) : '0.00' }}
         </p>
     </div>
 </div>
@@ -85,7 +85,7 @@
                         <span class="badge badge-blue">{{ $customer->orders_count }}</span>
                     </td>
                     <td class="font-semibold text-gray-900">
-                        ${{ number_format($customer->orders_sum_total_amount ?? 0, 2) }}
+                        Tsh {{ number_format($customer->orders_sum_total_amount ?? 0, 2) }}
                     </td>
                     <td class="text-gray-400 text-xs">{{ $customer->created_at->format('M d, Y') }}</td>
                     <td class="text-center" x-data="{ open: false }">

@@ -17,10 +17,15 @@ class TenantMiddleware
     {
         $tenant = Tenant::where('slug', $request->route('tenant'))->firstOrFail();
 
+        if ($tenant->status === 'suspended') {
+            abort(403, 'This account has been suspended. Please contact support.');
+        }
+
         $this->manager->set($tenant);
 
         // Share with all views rendered in this request
         view()->share('currentTenant', $tenant);
+        view()->share('currency', $tenant->currency_symbol ?? 'Tsh');
 
         // Auto-inject {tenant} into all route() calls — no view changes needed
         URL::defaults(['tenant' => $tenant->slug]);

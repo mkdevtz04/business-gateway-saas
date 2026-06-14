@@ -12,16 +12,11 @@
         {{-- Email --}}
         <div>
             <label for="email" class="block text-sm font-medium text-gray-700 mb-1.5">Email address</label>
-            <div class="relative">
-                <span class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm">
-                    <i class="fas fa-envelope"></i>
-                </span>
-                <input id="email" name="email" type="email"
-                       value="{{ old('email') }}"
-                       required autofocus autocomplete="username"
-                       class="form-input pl-9 @error('email') border-red-400 @enderror"
-                       placeholder="you@example.com">
-            </div>
+            <input id="email" name="email" type="email"
+                   value="{{ old('email') }}"
+                   required autofocus autocomplete="username"
+                   class="form-input @error('email') border-red-400 @enderror"
+                   placeholder="you@example.com">
             @error('email')
                 <p class="text-red-500 text-xs mt-1.5">{{ $message }}</p>
             @enderror
@@ -30,15 +25,10 @@
         {{-- Password --}}
         <div>
             <label for="password" class="block text-sm font-medium text-gray-700 mb-1.5">Password</label>
-            <div class="relative">
-                <span class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm">
-                    <i class="fas fa-lock"></i>
-                </span>
-                <input id="password" name="password" type="password"
-                       required autocomplete="current-password"
-                       class="form-input pl-9 @error('password') border-red-400 @enderror"
-                       placeholder="••••••••">
-            </div>
+            <input id="password" name="password" type="password"
+                   required autocomplete="current-password"
+                   class="form-input @error('password') border-red-400 @enderror"
+                   placeholder="••••••••">
             @error('password')
                 <p class="text-red-500 text-xs mt-1.5">{{ $message }}</p>
             @enderror
@@ -61,8 +51,7 @@
 
         {{-- Submit --}}
         <button type="submit"
-            class="w-full flex items-center justify-center gap-2 py-2.5 px-4 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-lg transition-colors text-sm shadow-sm">
-            <i class="fas fa-sign-in-alt"></i>
+            class="w-full py-2.5 px-4 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-lg transition-colors text-sm shadow-sm">
             Sign In
         </button>
     </form>

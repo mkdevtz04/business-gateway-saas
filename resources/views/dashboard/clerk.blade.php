@@ -26,7 +26,7 @@
                 <i class="fas fa-calendar-day text-blue-500 text-sm"></i>
             </div>
         </div>
-        <div class="stat-card-value" data-count="{{ $todaySales }}" data-prefix="$" data-decimals="0">$0</div>
+        <div class="stat-card-value" data-count="{{ $todaySales }}" data-prefix="{{ $currency }}" data-decimals="0">$0</div>
         <p class="stat-card-sub">{{ $todayOrders }} {{ Str::plural('order', $todayOrders) }} today</p>
     </div>
 
@@ -37,7 +37,7 @@
                 <i class="fas fa-dollar-sign text-emerald-500 text-sm"></i>
             </div>
         </div>
-        <div class="stat-card-value" data-count="{{ $totalSales }}" data-prefix="$" data-decimals="0">$0</div>
+        <div class="stat-card-value" data-count="{{ $totalSales }}" data-prefix="{{ $currency }}" data-decimals="0">$0</div>
         <p class="stat-card-sub">All-time earnings</p>
     </div>
 
@@ -59,7 +59,7 @@
                 <i class="fas fa-chart-line text-amber-500 text-sm"></i>
             </div>
         </div>
-        <div class="stat-card-value" data-count="{{ $averageOrderValue }}" data-prefix="$" data-decimals="0">$0</div>
+        <div class="stat-card-value" data-count="{{ $averageOrderValue }}" data-prefix="{{ $currency }}" data-decimals="0">$0</div>
         <p class="stat-card-sub">Per transaction</p>
     </div>
 </div>
@@ -118,6 +118,7 @@
 
 @push('scripts')
 <script>
+const currency = @json($currency ?? 'Tsh');
 document.addEventListener('DOMContentLoaded', function () {
 
     // ── Animated counters ─────────────────────────────────────
@@ -188,7 +189,7 @@ document.addEventListener('DOMContentLoaded', function () {
             },
             scales: {
                 x: { ...scaleOpts, grid: { display: false } },
-                y: { ...scaleOpts, ticks: { ...scaleOpts.ticks, callback: v => '$' + v.toLocaleString() } },
+                y: { ...scaleOpts, ticks: { ...scaleOpts.ticks, callback: v => currency + v.toLocaleString() } },
                 y1: {
                     ...scaleOpts,
                     position: 'right',
@@ -239,7 +240,7 @@ document.addEventListener('DOMContentLoaded', function () {
             plugins: { legend: { display: false } },
             scales: {
                 x: { ...scaleOpts, grid: { display: false } },
-                y: { ...scaleOpts, ticks: { ...scaleOpts.ticks, callback: v => '$' + v.toLocaleString() } }
+                y: { ...scaleOpts, ticks: { ...scaleOpts.ticks, callback: v => currency + v.toLocaleString() } }
             }
         }
     });
@@ -291,7 +292,7 @@ document.addEventListener('DOMContentLoaded', function () {
             plugins: { legend: { display: false } },
             scales: {
                 x: { ...scaleOpts, grid: { display: false } },
-                y: { ...scaleOpts, ticks: { ...scaleOpts.ticks, callback: v => '$' + v.toFixed(0) } }
+                y: { ...scaleOpts, ticks: { ...scaleOpts.ticks, callback: v => currency + v.toFixed(0) } }
             }
         }
     });

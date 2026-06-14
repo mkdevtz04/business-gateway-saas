@@ -36,7 +36,7 @@ class CategoryController extends Controller
             'name' => ['required', 'string', 'max:255', Rule::unique('categories')->where('tenant_id', $tenantId)],
         ]);
 
-        Category::create($request->all());
+        Category::create($request->only('name'));
         return redirect()->route('categories.index')->with('success', 'Category created successfully');
     }
 
@@ -66,7 +66,7 @@ class CategoryController extends Controller
             'name' => ['required', 'string', 'max:255', Rule::unique('categories', 'name')->ignore($category->id)->where('tenant_id', $tenantId)],
         ]);
 
-        $category->update($request->all());
+        $category->update($request->only('name'));
         return redirect()->route('categories.index')->with('success', 'Category updated successfully');
     }
 

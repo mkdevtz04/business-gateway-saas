@@ -12,16 +12,11 @@
         {{-- Shop name --}}
         <div>
             <label for="shop_name" class="block text-sm font-medium text-gray-700 mb-1.5">Shop name</label>
-            <div class="relative">
-                <span class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm">
-                    <i class="fas fa-store"></i>
-                </span>
-                <input id="shop_name" name="shop_name" type="text"
-                       value="{{ old('shop_name') }}"
-                       required autofocus autocomplete="organization"
-                       class="form-input pl-9 @error('shop_name') border-red-400 @enderror"
-                       placeholder="Acme Store">
-            </div>
+            <input id="shop_name" name="shop_name" type="text"
+                   value="{{ old('shop_name') }}"
+                   required autofocus autocomplete="organization"
+                   class="form-input @error('shop_name') border-red-400 @enderror"
+                   placeholder="Acme Store">
             @error('shop_name')
                 <p class="text-red-500 text-xs mt-1.5">{{ $message }}</p>
             @enderror
@@ -31,16 +26,11 @@
         {{-- Owner name --}}
         <div>
             <label for="name" class="block text-sm font-medium text-gray-700 mb-1.5">Your name</label>
-            <div class="relative">
-                <span class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm">
-                    <i class="fas fa-user"></i>
-                </span>
-                <input id="name" name="name" type="text"
-                       value="{{ old('name') }}"
-                       required autocomplete="name"
-                       class="form-input pl-9 @error('name') border-red-400 @enderror"
-                       placeholder="Jane Smith">
-            </div>
+            <input id="name" name="name" type="text"
+                   value="{{ old('name') }}"
+                   required autocomplete="name"
+                   class="form-input @error('name') border-red-400 @enderror"
+                   placeholder="Jane Smith">
             @error('name')
                 <p class="text-red-500 text-xs mt-1.5">{{ $message }}</p>
             @enderror
@@ -49,16 +39,11 @@
         {{-- Email --}}
         <div>
             <label for="email" class="block text-sm font-medium text-gray-700 mb-1.5">Email address</label>
-            <div class="relative">
-                <span class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm">
-                    <i class="fas fa-envelope"></i>
-                </span>
-                <input id="email" name="email" type="email"
-                       value="{{ old('email') }}"
-                       required autocomplete="email"
-                       class="form-input pl-9 @error('email') border-red-400 @enderror"
-                       placeholder="jane@example.com">
-            </div>
+            <input id="email" name="email" type="email"
+                   value="{{ old('email') }}"
+                   required autocomplete="email"
+                   class="form-input @error('email') border-red-400 @enderror"
+                   placeholder="jane@example.com">
             @error('email')
                 <p class="text-red-500 text-xs mt-1.5">{{ $message }}</p>
             @enderror
@@ -67,15 +52,10 @@
         {{-- Password --}}
         <div>
             <label for="password" class="block text-sm font-medium text-gray-700 mb-1.5">Password</label>
-            <div class="relative">
-                <span class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm">
-                    <i class="fas fa-lock"></i>
-                </span>
-                <input id="password" name="password" type="password"
-                       required autocomplete="new-password"
-                       class="form-input pl-9 @error('password') border-red-400 @enderror"
-                       placeholder="••••••••">
-            </div>
+            <input id="password" name="password" type="password"
+                   required autocomplete="new-password"
+                   class="form-input @error('password') border-red-400 @enderror"
+                   placeholder="••••••••">
             @error('password')
                 <p class="text-red-500 text-xs mt-1.5">{{ $message }}</p>
             @enderror
@@ -84,20 +64,14 @@
         {{-- Confirm password --}}
         <div>
             <label for="password_confirmation" class="block text-sm font-medium text-gray-700 mb-1.5">Confirm password</label>
-            <div class="relative">
-                <span class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm">
-                    <i class="fas fa-lock"></i>
-                </span>
-                <input id="password_confirmation" name="password_confirmation" type="password"
-                       required autocomplete="new-password"
-                       class="form-input pl-9"
-                       placeholder="••••••••">
-            </div>
+            <input id="password_confirmation" name="password_confirmation" type="password"
+                   required autocomplete="new-password"
+                   class="form-input"
+                   placeholder="••••••••">
         </div>
 
         <button type="submit"
-                class="w-full flex items-center justify-center gap-2 py-2.5 px-4 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-lg transition-colors text-sm shadow-sm">
-            <i class="fas fa-store"></i>
+                class="w-full py-2.5 px-4 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-lg transition-colors text-sm shadow-sm">
             Create My Shop
         </button>
 

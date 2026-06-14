@@ -26,7 +26,7 @@
         </div>
         <div>
             <p class="text-xs text-gray-400 font-medium">Today's Revenue</p>
-            <p class="text-xl font-extrabold text-gray-900">${{ number_format($todayRevenue, 2) }}</p>
+            <p class="text-xl font-extrabold text-gray-900">{{ $currency }}{{ number_format($todayRevenue, 2) }}</p>
         </div>
     </div>
     <div class="bg-white rounded-2xl p-5 shadow-sm flex items-center gap-4">
@@ -44,7 +44,7 @@
         </div>
         <div>
             <p class="text-xs text-gray-400 font-medium">This Week</p>
-            <p class="text-xl font-extrabold text-gray-900">${{ number_format($weekRevenue, 2) }}</p>
+            <p class="text-xl font-extrabold text-gray-900">{{ $currency }}{{ number_format($weekRevenue, 2) }}</p>
         </div>
     </div>
 </div>
@@ -141,7 +141,7 @@
                         @endif
                     </td>
 
-                    <td class="font-semibold text-gray-900">${{ number_format($order->total_amount, 2) }}</td>
+                    <td class="font-semibold text-gray-900">{{ $currency }}{{ number_format($order->total_amount, 2) }}</td>
 
                     <td><span class="status-instock">{{ ucfirst($order->status) }}</span></td>
 

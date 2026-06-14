@@ -33,8 +33,8 @@
         <div class="px-8 py-6 border-b border-gray-100 flex justify-between items-start">
             <div>
                 <div class="flex items-center gap-3 mb-3">
-                    <div class="w-10 h-10 bg-blue-600 rounded-xl flex items-center justify-center">
-                        <i class="fas fa-cash-register text-white text-sm"></i>
+                    <div class="w-10 h-10 flex-shrink-0">
+                        <img src="{{ asset('images/mkposicon.png') }}" alt="Business Gateway" class="w-full h-full object-contain">
                     </div>
                     <div>
                         <div class="font-bold text-gray-900">Business Gateway POS</div>
@@ -44,7 +44,7 @@
                 <span class="badge badge-green">{{ ucfirst($order->status) }}</span>
             </div>
             <div class="text-right">
-                <p class="text-2xl font-bold text-gray-900">${{ number_format($order->total_amount, 2) }}</p>
+                <p class="text-2xl font-bold text-gray-900">{{ $currency }}{{ number_format($order->total_amount, 2) }}</p>
                 <p class="text-sm text-gray-400 mt-1">{{ $order->created_at->format('M d, Y') }}</p>
             </div>
         </div>
@@ -96,9 +96,9 @@
                         <td class="text-center">
                             <span class="badge badge-gray">{{ $item->quantity }}</span>
                         </td>
-                        <td class="text-right text-gray-600">${{ number_format($item->price, 2) }}</td>
-                        <td class="text-right text-gray-500 text-sm">${{ number_format($item->tax, 2) }}</td>
-                        <td class="text-right font-semibold text-gray-900">${{ number_format($item->subtotal, 2) }}</td>
+                        <td class="text-right text-gray-600">{{ $currency }}{{ number_format($item->price, 2) }}</td>
+                        <td class="text-right text-gray-500 text-sm">{{ $currency }}{{ number_format($item->tax, 2) }}</td>
+                        <td class="text-right font-semibold text-gray-900">{{ $currency }}{{ number_format($item->subtotal, 2) }}</td>
                     </tr>
                     @endforeach
                 </tbody>
@@ -110,15 +110,15 @@
             <div class="w-full max-w-xs space-y-2">
                 <div class="flex justify-between text-sm text-gray-600">
                     <span>Subtotal</span>
-                    <span>${{ number_format($order->items->sum('subtotal'), 2) }}</span>
+                    <span>{{ $currency }}{{ number_format($order->items->sum('subtotal'), 2) }}</span>
                 </div>
                 <div class="flex justify-between text-sm text-gray-600">
                     <span>Tax</span>
-                    <span>${{ number_format($order->items->sum('tax'), 2) }}</span>
+                    <span>{{ $currency }}{{ number_format($order->items->sum('tax'), 2) }}</span>
                 </div>
                 <div class="flex justify-between text-base font-bold text-gray-900 pt-2 border-t border-gray-200">
                     <span>Total</span>
-                    <span>${{ number_format($order->total_amount, 2) }}</span>
+                    <span>{{ $currency }}{{ number_format($order->total_amount, 2) }}</span>
                 </div>
             </div>
         </div>

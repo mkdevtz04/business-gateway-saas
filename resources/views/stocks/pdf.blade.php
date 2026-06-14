@@ -31,7 +31,7 @@
                     <td>{{ $product->category ? $product->category->name : 'N/A' }}</td>
                     <td>{{ $product->quantity_available }}</td>
                     <td>{{ $product->size ?? 'N/A' }}</td>
-                    <td>${{ number_format($product->price, 2) }}</td>
+                    <td>{{ $currentTenant->currency_symbol ?? 'Tsh' }}{{ number_format($product->price, 2) }}</td>
                     <td>{{ $product->tax_rate }}%</td>
                 </tr>
             @endforeach
